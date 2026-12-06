@@ -1,6 +1,27 @@
-# Rovarch CORE
+<div align="center">
 
-Rovarch CORE is the core macOS compatibility runtime and high-level emulator powering [Rovarch](https://github.com/dratiux/Rovarch), forked from [Rosemary](https://github.com/microlift/rosemary).
+<a href="https://github.com/RovarchHQ/rovarch-core">
+  <img src="https://github.com/RovarchHQ/Rovarch/blob/main/assets/branding/rovarch-logo.png?raw=true" width="140" alt="Rovarch CORE" />
+</a>
+
+<p>&nbsp;</p>
+
+**Rovarch CORE — macOS Compatibility Runtime & High-Level Emulator for Rovarch**
+
+[![Release](https://img.shields.io/github/v/release/RovarchHQ/rovarch-core?style=flat&color=E5484D&label=Release)](https://github.com/RovarchHQ/rovarch-core/releases)
+[![Rovarch](https://img.shields.io/badge/Launcher-Rovarch-5865F2?style=flat)](https://github.com/RovarchHQ/Rovarch)
+[![Rust](https://img.shields.io/badge/Rust-2024_Edition-1A2332?style=flat&logo=rust&logoColor=white)](./Cargo.toml)
+[![License](https://img.shields.io/badge/License-GPL--3.0-1A2332?style=flat)](./LICENSE)
+
+[Repository](https://github.com/RovarchHQ/rovarch-core) · [Rovarch Launcher](https://github.com/RovarchHQ/Rovarch) · [Upstream (Rosemary)](https://github.com/microlift/rosemary)
+
+</div>
+
+---
+
+## Overview
+
+**Rovarch CORE** is the core macOS compatibility runtime and high-level emulator powering [Rovarch](https://github.com/RovarchHQ/Rovarch), forked from [Rosemary](https://github.com/microlift/rosemary).
 
 It runs macOS applications across architectures and operating systems, combining:
 
@@ -154,3 +175,9 @@ target/release/rosemary --native /path/to/application [args...]
 
 See [`docs/usage.md`](docs/usage.md) for runtime options and environment
 variables.
+
+---
+
+<p align="center">
+  © 2026 <a href="https://github.com/dratiux">Abdullah K.</a> • Forked from <a href="https://github.com/microlift/rosemary">Rosemary</a> • Released under the GPL-3.0 License
+</p>
