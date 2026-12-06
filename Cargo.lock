@@ -183,7 +183,6 @@ dependencies = [
 name = "applicationservices"
 version = "0.5.0-rovarch.1"
 dependencies = [
- "appkit",
  "exports",
 ]
 
