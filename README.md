@@ -1,7 +1,7 @@
 <div align="center">
 
 <a href="https://github.com/RovarchHQ/rovarch-core">
-  <img src="https://github.com/RovarchHQ/Rovarch/blob/main/assets/branding/rovarch-logo.png?raw=true" width="140" alt="Rovarch CORE" />
+  <img src="https://github.com/RovarchHQ/rovarch-core/blob/main/assets/branding/rovarch-core-logo.png?raw=true" width="140" alt="Rovarch CORE" />
 </a>
 
 <p>&nbsp;</p>
