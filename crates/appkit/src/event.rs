@@ -15,15 +15,20 @@ pub fn pump(app: Id) {
     // a thread that is not drawing, and reaching here is what says this one has
     // finished with it. See `opengl::release_for_other_threads`.
     crate::opengl::release_for_other_threads();
-    gamecontroller::pump();
-    debug_resize();
-    debug_key();
-    crate::script::run();
-    trace_views();
-    while let Some(event) = sdl3::video::poll() {
-        deliver(event);
+    let window_system_due = window_system_due();
+    let mut delivered = false;
+    if window_system_due {
+        gamecontroller::pump();
+        debug_resize();
+        debug_key();
+        crate::script::run();
+        trace_views();
+        while let Some(event) = sdl3::video::poll() {
+            delivered = true;
+            deliver(event);
+        }
+        sdl3::pointer::service();
     }
-    sdl3::pointer::service();
     service_presentation();
     // General pump hooks may run guest code and are not modal-safe.
     let hooks = PUMP_HOOKS.lock().unwrap_or_else(|e| e.into_inner()).clone();
@@ -31,7 +36,31 @@ pub fn pump(app: Id) {
         hook();
     }
     crate::application::check_last_window_closed();
-    crate::backing::pump();
+    if window_system_due {
+        crate::backing::pump_if_due(delivered);
+    }
+}
+
+/// The shortest time between two event reads and view redraws: a game not held
+/// to the display turns its loop thousands of times a second, and these change
+/// far less often than that.
+const WINDOW_SYSTEM_INTERVAL: std::time::Duration = std::time::Duration::from_millis(1);
+
+/// Whether this turn reads events and redraws views.
+fn window_system_due() -> bool {
+    thread_local! {
+        static LAST: std::cell::Cell<Option<std::time::Instant>> = const { std::cell::Cell::new(None) };
+    }
+    let now = std::time::Instant::now();
+    LAST.with(|last| {
+        let due = last
+            .get()
+            .is_none_or(|at| now.duration_since(at) >= WINDOW_SYSTEM_INTERVAL);
+        if due {
+            last.set(Some(now));
+        }
+        due
+    })
 }
 
 /// Service SDL surface work and publication on the video thread. Both the
@@ -709,6 +738,9 @@ pub(crate) fn deliver_past_modal(event: sdl3::video::Event) {
             // with the drag; the release then lands where the guest's pointer
             // is, not at SDL's relative-mode position.
             let buttons = note_button(button, down);
+            if !down && buttons == 0 {
+                crate::screen::suspend_relative_pointer();
+            }
             let (x, y) = match !down && crate::screen::end_recentring_on_release((x, y), buttons) {
                 true => pointer_position(),
                 false => (x, y),
@@ -1031,6 +1063,11 @@ fn mouse_inside_logical_window(id: u32, x: f32, y: f32) -> bool {
 /// The SDL button mask as of the button event being handled. SDL's own state
 /// already includes events still queued behind it.
 static PRESSED_BUTTONS: std::sync::atomic::AtomicU32 = std::sync::atomic::AtomicU32::new(0);
+
+/// Whether any mouse button is down, as of the events delivered so far.
+pub(crate) fn button_is_down() -> bool {
+    PRESSED_BUTTONS.load(std::sync::atomic::Ordering::Relaxed) != 0
+}
 
 /// Record a press or release, returning the buttons held after it.
 fn note_button(button: u8, down: bool) -> u32 {
@@ -1537,6 +1574,15 @@ pub(crate) fn handing_out(event: Id) {
     };
     if fields.kind == kind::KEY_DOWN && !fields.window.is_null() {
         crate::text::begin_key_interpretation(responder_of(fields.window));
+    }
+    if matches!(
+        fields.kind,
+        kind::MOUSE_MOVED
+            | kind::LEFT_MOUSE_DRAGGED
+            | kind::RIGHT_MOUSE_DRAGGED
+            | kind::OTHER_MOUSE_DRAGGED
+    ) {
+        crate::screen::motion_taken();
     }
 }
 
